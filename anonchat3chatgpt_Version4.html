@@ -1,0 +1,3115 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnonChat</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #1a1d29;
+            --bg-secondary: #242837;
+            --bg-tertiary: #2d3142;
+            --text-primary: #e4e6eb;
+            --text-secondary: #9ca3af;
+            --text-tertiary: #6b7280;
+            --border-color: #2d3142;
+            --input-bg: #2d3142;
+            --input-border: #3d4152;
+            --accent-purple: #8b5cf6;
+            --accent-teal: #14b8a6;
+        }
+
+        body.light-mode {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e5e7eb;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --border-color: #e5e7eb;
+            --input-bg: #ffffff;
+            --input-border: #d1d5db;
+        }
+
+        body {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100%;
+            overflow: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            color: var(--accent-purple);
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .logo-anon {
+            color: var(--accent-purple);
+        }
+
+        .logo-chat {
+            color: var(--accent-teal);
+        }
+
+        .user-status {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .user-status-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-teal);
+        }
+
+        .nav-section {
+            padding: 16px 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-section:last-child {
+            border-bottom: none;
+            margin-top: auto;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            padding: 0 8px 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 2px;
+            position: relative;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 0;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-teal));
+            border-radius: 0 3px 3px 0;
+            transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-item:hover::before {
+            height: 70%;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-teal));
+            color: white;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        .nav-item.active::before {
+            height: 100%;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .nav-text {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-badge {
+            background: #ef4444;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-primary);
+            width: 100%;
+            min-width: 0;
+        }
+
+        .chat-header {
+            height: 60px;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-secondary);
+            transition: background 0.3s, border-color 0.3s, transform 0.3s ease;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .chat-header.scrolled {
+            transform: translateY(-60px);
+        }
+
+        .channel-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .channel-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--accent-purple);
+        }
+
+        .channel-details h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            color: var(--text-primary);
+        }
+
+        .channel-details p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-button {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .icon-button:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .icon-button svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Messages Area */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(20, 184, 166, 0.05) 100%);
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .messages-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .messages-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb:hover {
+            background: var(--input-border);
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: messageSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes messageSlideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message:hover {
+            background: var(--bg-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .message-author {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .message-menu {
+            margin-left: auto;
+            position: relative;
+        }
+
+        .menu-button {
+            background: transparent;
+            border: none;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 18px;
+            line-height: 1;
+            transition: all 0.2s;
+            opacity: 0;
+        }
+
+        .message:hover .menu-button {
+            opacity: 1;
+        }
+
+        .menu-button:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            min-width: 160px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+            margin-top: 4px;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+
+        .dropdown-item:first-child {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .dropdown-item:last-child {
+            border-radius: 0 0 8px 8px;
+        }
+
+        .dropdown-item:hover {
+            background: var(--input-border);
+        }
+
+        .dropdown-item.danger {
+            color: #ef4444;
+        }
+
+        .dropdown-item.danger:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .dropdown-item svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .message-text {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            word-wrap: break-word;
+        }
+
+        /* Reactions and Comments */
+        .message-interactions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .reaction-group {
+            display: flex;
+            gap: 4px;
+        }
+
+        .reaction-button {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 4px 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reaction-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(139, 92, 246, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .reaction-button:hover::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        .reaction-button:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--input-border);
+            transform: scale(1.08);
+        }
+
+        .reaction-button:active {
+            transform: scale(0.92);
+        }
+
+        .reaction-button.active {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-teal));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        /* Reaction bubble animation */
+        @keyframes reactionBubble {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-30px) scale(1.3);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-60px) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        .reaction-bubble {
+            position: absolute;
+            font-size: 24px;
+            pointer-events: none;
+            animation: reactionBubble 0.8s ease-out forwards;
+            z-index: 1000;
+        }
+
+        .reaction-count {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .comment-button {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 4px 10px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+        }
+
+        .comment-button:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--input-border);
+            color: var(--text-primary);
+        }
+
+        .comment-button:active {
+            transform: scale(0.95);
+        }
+
+        .comment-button.active {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-teal);
+            color: var(--accent-teal);
+        }
+
+        /* Comment button bubble animation */
+        .comment-button {
+            position: relative;
+            overflow: visible;
+        }
+
+        @keyframes commentBubble {
+            0% {
+                transform: translate(-50%, 0) scale(0);
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(-50%, -40px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .comment-bubble {
+            position: absolute;
+            left: 50%;
+            bottom: 100%;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-teal));
+            border-radius: 50%;
+            pointer-events: none;
+            animation: commentBubble 0.8s ease-out forwards;
+            z-index: 100;
+        }
+
+        .comment-bubble::before {
+            content: '💬';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+        }
+
+        .comment-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .comments-section {
+            margin-top: 12px;
+            padding-left: 52px;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
+                        opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+                        margin-top 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .comments-section.show {
+            max-height: 2000px;
+            opacity: 1;
+        }
+
+        .comment {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            opacity: 0;
+            transform: translateX(-10px);
+            animation: commentSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes commentSlideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .comment:hover {
+            background: var(--bg-tertiary);
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .comment-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-teal), #0d9488);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .comment-time {
+            font-size: 11px;
+            color: var(--text-tertiary);
+        }
+
+        .comment-text {
+            font-size: 13px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .comment-menu {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+        }
+
+        .comment-menu .menu-button {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .comment:hover .comment-menu .menu-button {
+            opacity: 1;
+        }
+
+        .comment-reactions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .comment-reactions .reaction-button {
+            padding: 2px 6px;
+            font-size: 12px;
+            border-radius: 12px;
+        }
+
+        .comment-reactions .reaction-count {
+            font-size: 10px;
+        }
+
+        .comment-input-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .comment-input {
+            flex: 1;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .comment-input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+        }
+
+        .comment-submit {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-teal));
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .comment-submit:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .comment-submit:active {
+            transform: translateY(0);
+        }
+
+        .comment-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .input-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .message-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .message-input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .emoji-button {
+            position: absolute;
+            right: 12px;
+            bottom: 10px;
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+            transition: transform 0.15s;
+        }
+
+        .emoji-button:hover {
+            transform: scale(1.15);
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-teal));
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .send-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .send-button:hover::before {
+            left: 100%;
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .send-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.2);
+        }
+
+        .send-button:disabled {
+            background: var(--input-border);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .send-button svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: background 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            background: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                background: rgba(0, 0, 0, 0);
+            }
+            to {
+                background: rgba(0, 0, 0, 0.7);
+            }
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80%;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            transition: background 0.3s, border-color 0.3s;
+            animation: modalSlideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 28px;
+            line-height: 1;
+            padding: 4px 8px;
+            transition: color 0.15s;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-teal) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20000;
+        }
+
+        .login-container {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 48px 40px;
+            width: 90%;
+            max-width: 440px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transition: background 0.3s;
+            animation: loginSlideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes loginSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo-icon {
+            width: 80px;
+            height: auto;
+            color: var(--accent-purple);
+            margin-bottom: 12px;
+        }
+
+        .login-title {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .login-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-group input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .login-submit-btn {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-teal));
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        .login-submit-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .login-submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-toggle {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .login-toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--accent-teal);
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.15s;
+        }
+
+        .login-toggle-btn:hover {
+            color: var(--accent-purple);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+                z-index: 1000;
+                transform: translateX(-100%);
+                transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                width: 100%;
+            }
+
+            .chat-header {
+                padding: 0 12px;
+                height: 52px;
+            }
+
+            .channel-icon {
+                width: 20px;
+                height: 20px;
+            }
+
+            .channel-details h2 {
+                font-size: 14px;
+            }
+
+            .channel-details p {
+                display: none;
+            }
+
+            .icon-button {
+                width: 32px;
+                height: 32px;
+            }
+
+            .icon-button svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            .messages-container {
+                padding: 12px;
+            }
+
+            .message {
+                padding: 8px;
+                gap: 10px;
+            }
+
+            .message-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 13px;
+            }
+
+            .message-author {
+                font-size: 13px;
+            }
+
+            .message-time {
+                font-size: 11px;
+            }
+
+            .message-text {
+                font-size: 13px;
+            }
+
+            .message-interactions {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .reaction-group {
+                gap: 3px;
+            }
+
+            .reaction-button {
+                padding: 2px 6px;
+                font-size: 12px;
+            }
+
+            .reaction-count {
+                font-size: 11px;
+            }
+
+            .comment-button {
+                padding: 2px 6px;
+                font-size: 11px;
+            }
+
+            .comment-avatar {
+                width: 20px;
+                height: 20px;
+                font-size: 10px;
+            }
+
+            .comment-author {
+                font-size: 12px;
+            }
+
+            .comment-time {
+                font-size: 10px;
+            }
+
+            .comment-text {
+                font-size: 12px;
+            }
+
+            .comment-input {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+
+            .comment-submit {
+                font-size: 11px;
+                padding: 6px 12px;
+            }
+
+            .input-area {
+                padding: 12px;
+            }
+
+            .message-input {
+                padding: 10px 14px;
+                font-size: 13px;
+                min-height: 40px;
+            }
+
+            .send-button {
+                padding: 10px 18px;
+                font-size: 13px;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+        }
+
+        /* Utility */
+        .hidden {
+            display: none !important;
+        }
+
+        .loading-spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #fff;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none; /* Allows clicks to go through */
+        }
+
+        .notification {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            min-width: 250px;
+            max-width: 350px;
+            animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards, fadeOut 0.5s 4.5s forwards;
+            pointer-events: auto; /* Re-enables pointer events for the notification itself */
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+        }
+
+        /* Sidebar Toggle Button for Mobile */
+        .sidebar-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            margin-right: 12px;
+        }
+
+        .sidebar-toggle svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Sidebar Overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 99;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-overlay.show {
+                display: block;
+            }
+        }
+
+        /* Touch-friendly improvements */
+        @media (hover: none) and (pointer: coarse) {
+            .nav-item, .icon-button, .reaction-button, .comment-button, .menu-button {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            .message-input, .comment-input {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+        }
+
+        @keyframes messageSlideOut {
+            to {
+                opacity: 0;
+                transform: translateX(-30px);
+                height: 0;
+                padding: 0;
+                margin: 0;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="login-screen" id="loginScreen" style="display: flex;">
+   <div class="login-container">
+    <div class="login-logo">
+     <svg class="login-logo-icon" viewbox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M25 20 C25 15, 28 12, 33 12 L52 12 C57 12 60 15 60 20 L60 40 C60 45 57 48 52 48 L40 48 L30 58 L30 48 L33 48 C28 48 25 45 25 40 Z" fill="#8b5cf6" />
+      <path d="M70 55 C70 50, 73 47, 78 47 L97 47 C102 47 105 50 105 55 L105 75 C105 80 102 83 97 83 L85 83 L75 93 L75 83 L78 83 C73 83 70 80 70 75 Z" fill="#14b8a6" />
+      <path d="M60 50 L75 50 M45 65 L60 65" stroke="white" stroke-width="4" stroke-linecap="round" />
+      <path d="M60 40 C58 38, 55 35, 60 30 C65 35, 62 38, 60 40 Z" fill="white" />
+     </svg>
+     <h1 class="login-title"><span class="logo-anon">Anon</span><span class="logo-chat">Chat</span></h1>
+     <p class="login-subtitle">Connect instantly, chat anonymously.</p>
+    </div>
+    <form class="login-form" id="loginForm">
+     <div class="form-group" id="loginNicknameField" style="display: none;">
+      <label for="loginNickname">Choose Nickname</label>
+      <input type="text" id="loginNickname" placeholder="Your anonymous name" required>
+     </div>
+     <div class="form-group">
+      <label for="loginEmail">Email Address</label>
+      <input type="email" id="loginEmail" placeholder="e.g., user@example.com" required>
+     </div>
+     <div class="form-group">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" placeholder="Minimum 6 characters" required>
+     </div>
+     <button type="submit" class="login-submit-btn"><span id="loginSubmitText">Log In</span></button>
+    </form>
+    <div class="login-toggle">
+     <span id="loginToggleText">Don't have an account?</span>
+     <button class="login-toggle-btn" id="loginToggleButton">Sign Up</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="app-container" id="appContainer" style="display: none;">
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="header">
+        <div class="logo">
+         <svg class="logo-icon" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.2" />
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" fill="currentColor" />
+         </svg>
+         <div class="logo-text"><span class="logo-anon" id="appTitle1">Anon</span><span class="logo-chat" id="appTitle2">Chat</span>
+         </div>
+        </div>
+      </div>
+
+      <div class="user-status" id="userStatusSection">
+       <div class="user-avatar" id="userAvatar">A</div>
+       <div class="user-info">
+        <div class="user-name" id="userName">Anonymous User</div>
+        <div class="user-status-text"><div class="status-indicator"></div> Online</div>
+       </div>
+      </div>
+
+      <nav class="nav-section">
+       <div class="nav-title">Feed</div>
+       <a href="#" class="nav-item active">
+         <svg class="nav-icon" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M12 20s-3-2-3-5a3 3 0 0 1 6 0c0 3-3 5-3 5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M12 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" fill="currentColor" />
+         </svg>
+         <span class="nav-text">Global Chat</span>
+       </a>
+      </nav>
+
+      <nav class="nav-section">
+       <div class="nav-title">User Settings</div>
+
+       <button class="nav-item" onclick="showNicknameModal(); closeSidebar();" style="cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;">
+         <svg class="nav-icon" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+         </svg>
+         <span class="nav-text">Change Nickname</span>
+       </button>
+
+       <button class="nav-item" onclick="toggleDarkMode(); closeSidebar();" id="themeToggleButton" style="cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;">
+         <svg class="nav-icon" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+         </svg>
+         <span class="nav-text">Dark Mode</span>
+       </button>
+
+       <button class="nav-item danger" onclick="showLogoutModal(); closeSidebar();" style="cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;">
+         <svg class="nav-icon" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <path d="M10 22H5C3.89543 22 3 21.1046 3 20V4C3 2.89543 3.89543 2 5 2H10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M17 16L21 12L17 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M21 12H9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+         </svg>
+         <span class="nav-text">Log Out</span>
+       </button>
+      </nav>
+
+      <nav class="nav-section">
+       <div class="nav-title">Support</div>
+
+       <button class="nav-item" onclick="showHelpModal(); closeSidebar();" style="cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;">
+         <svg class="nav-icon" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M9.09 9C9.3251 8.33167 9.78915 7.76811 10.4 7.40913C11.0108 7.05016 11.7289 6.91894 12.4272 7.03871C13.1255 7.15849 13.7588 7.52152 14.2151 8.06353C14.6713 8.60553 14.9211 9.29152 14.92 10C14.92 12 11.92 13 11.92 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <line x1="12" y1="17" x2="12.01" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+         </svg>
+         <span class="nav-text">Help</span>
+       </button>
+
+       <button class="nav-item" onclick="showContactModal(); closeSidebar();" style="cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;">
+         <svg class="nav-icon" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+         </svg>
+         <span class="nav-text">Contact Us</span>
+       </button>
+
+       <button class="nav-item" onclick="showReportModal(); closeSidebar();" style="cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;">
+         <svg class="nav-icon" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <path d="M10.29 3.86L1.82 18C1.64537 18.3024 1.55296 18.6453 1.55199 18.9945C1.55101 19.3437 1.64151 19.6866 1.82 20C1.99849 20.3134 2.26127 20.5762 2.56365 20.7546C2.86603 20.9331 3.20892 21.0236 3.56 21H20.44C20.7911 21.0236 21.134 20.9331 21.4364 20.7546C21.7387 20.5762 22.0015 20.3134 22.18 20C22.3585 19.6866 22.449 19.3437 22.448 18.9945C22.447 18.6453 22.3546 18.3024 22.18 18L13.71 3.86C13.5354 3.55761 13.2925 3.30312 13.0031 3.12513C12.7138 2.94715 12.3871 2.85244 12.05 2.85C11.7129 2.85244 11.3862 2.94715 11.0969 3.12513C10.8075 3.30312 10.5646 3.55761 10.39 3.86V3.86Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M12 9V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M12 17H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+         </svg>
+         <span class="nav-text">Report Issue</span>
+       </button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="chat-header" id="chatHeader">
+        <div class="sidebar-toggle" onclick="toggleSidebar()">
+         <svg viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+         </svg>
+        </div>
+
+        <div class="channel-info">
+         <svg class="channel-icon" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M12 20s-3-2-3-5a3 3 0 0 1 6 0c0 3-3 5-3 5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M12 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" fill="currentColor" />
+         </svg>
+         <div class="channel-details">
+           <h2 id="channelName">Global Chat</h2>
+           <p id="channelDescription">Real-time anonymous conversation.</p>
+         </div>
+        </div>
+
+        <div class="chat-actions">
+         <button class="icon-button" onclick="showHelpModal()" title="Help &amp; FAQ">
+          <svg viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M9.09 9C9.3251 8.33167 9.78915 7.76811 10.4 7.40913C11.0108 7.05016 11.7289 6.91894 12.4272 7.03871C13.1255 7.15849 13.7588 7.52152 14.2151 8.06353C14.6713 8.60553 14.9211 9.29152 14.92 10C14.92 12 11.92 13 11.92 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <line x1="12" y1="17" x2="12.01" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+         </button>
+
+         <button class="icon-button" onclick="requestNotificationPermission()" title="Get notified of new messages" id="notificationButton">
+          <svg viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+         </button>
+
+         <button class="icon-button" onclick="toggleDarkMode()" title="Toggle Theme" id="themeIcon">
+          <svg viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+         </button>
+        </div>
+      </div>
+
+      <div class="messages-container" id="messagesContainer"></div>
+
+      <div class="input-area">
+       <div class="input-wrapper">
+        <div class="user-avatar" id="inputAvatar">A</div>
+        <div class="input-container">
+         <textarea id="messageInput" class="message-input" placeholder="Type an anonymous message (Max 500 characters)" maxlength="500"></textarea>
+         <span id="charCounter" style="position: absolute; right: 12px; bottom: 8px; font-size: 11px; color: var(--text-tertiary); background: var(--input-bg); padding: 2px 4px; border-radius: 4px; z-index: 5;">0/500</span>
+        </div>
+        <button id="sendButton" class="send-button">
+         <svg viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+         </svg>
+         <span>Send</span>
+        </button>
+       </div>
+
+       <p id="sendWarning" style="font-size: 12px; color: #ef4444; margin-top: 8px; display: none;">Your message contains inappropriate content. Please revise before sending.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modals (nickname, help, contact, report, logout) -->
+  <div class="modal-overlay" id="nicknameModal">
+   <div class="modal-content" style="max-width: 400px;">
+    <div class="modal-header">
+     <h2 class="modal-title">Change Nickname</h2><button class="modal-close" onclick="closeNicknameModal()">×</button>
+    </div>
+    <div class="modal-body">
+     <form id="changeNicknameForm" style="display: flex; flex-direction: column; gap: 16px;">
+      <div>
+       <label for="newNickname" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary);">New Nickname</label>
+       <input type="text" id="newNickname" placeholder="Enter your new nickname" required style="width: 100%; background: var(--input-bg); border: 2px solid var(--input-border); border-radius: 8px; padding: 10px 14px; color: var(--text-primary); font-size: 14px; font-family: inherit;">
+      </div>
+      <button type="submit" style="background: linear-gradient(135deg, #8b5cf6, #14b8a6); border: none; border-radius: 8px; padding: 12px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;">
+       Save Nickname
+      </button>
+     </form>
+    </div>
+   </div>
+  </div>
+
+  <div class="modal-overlay" id="helpModal">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h2 class="modal-title">Help &amp; FAQ</h2><button class="modal-close" onclick="closeHelpModal()">×</button>
+    </div>
+    <div class="modal-body">
+     <div style="display: flex; flex-direction: column; gap: 20px;">
+      <div>
+       <h3 style="font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">How do I post a message?</h3>
+       <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">Simply type your message in the input box at the bottom of the screen and click "Send" or press Enter. Your message will appear in the feed instantly and sync across all users in real-time.</p>
+      </div>
+      <div>
+       <h3 style="font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">How do I react to messages?</h3>
+       <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">Click on any reaction emoji (👍 ❤️ 😄) below a message to add your reaction. Click again to remove it. Reactions sync in real-time across all users.</p>
+      </div>
+      <div>
+       <h3 style="font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">How do I comment on messages?</h3>
+       <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">Click the "Comments" button below any message to open the comment section. Type your comment and click "Post" to add it. Comments appear instantly for all users.</p>
+      </div>
+      <div>
+       <h3 style="font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Is my chat truly anonymous?</h3>
+       <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">Yes. You log in with an email/password for security and data persistence, but your displayed nickname is what appears in the chat. Your email is *never* shown publicly. We also use an AI moderation system to keep conversations respectful.</p>
+      </div>
+      <div>
+       <h3 style="font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">What if I see inappropriate content?</h3>
+       <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">We have an automated AI filter, but if something slips through, please click on the "Report Issue" button in the sidebar to flag the content for review.</p>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <div class="modal-overlay" id="contactModal">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h2 class="modal-title">Contact Us</h2><button class="modal-close" onclick="closeContactModal()">×</button>
+    </div>
+    <div class="modal-body">
+     <div style="margin-bottom: 24px;">
+      <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">Have questions, feedback, or need support? We'd love to hear from you!</p>
+      <div style="background: var(--bg-tertiary); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+       <p style="font-size: 13px; color: var(--text-tertiary); margin-bottom: 8px;">Email us at:</p><a href="mailto:support@anonchat.com" id="contactEmailDisplay" style="font-size: 16px; font-weight: 600; color: var(--accent-teal); text-decoration: none;">support@anonchat.com</a>
+      </div>
+      <p style="font-size: 13px; color: var(--text-tertiary); line-height: 1.6;">We typically respond within 24-48 hours. Please include as much detail as possible about your question or issue.</p>
+     </div>
+     <form id="contactForm" style="display: flex; flex-direction: column; gap: 16px;">
+      <div>
+       <label for="contactName" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary);">Your Name</label>
+       <input type="text" id="contactName" required style="width: 100%; background: var(--input-bg); border: 2px solid var(--input-border); border-radius: 8px; padding: 10px 14px; color: var(--text-primary); font-size: 14px; font-family: inherit;" placeholder="Enter your name">
+      </div>
+      <div>
+       <label for="contactEmail" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary);">Your Email</label>
+       <input type="email" id="contactEmail" required style="width: 100%; background: var(--input-bg); border: 2px solid var(--input-border); border-radius: 8px; padding: 10px 14px; color: var(--text-primary); font-size: 14px; font-family: inherit;" placeholder="Enter your email">
+      </div>
+      <div>
+       <label for="contactMessage" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary);">Message</label>
+       <textarea id="contactMessage" required rows="5" style="width: 100%; background: var(--input-bg); border: 2px solid var(--input-border); border-radius: 8px; padding: 10px 14px; color: var(--text-primary); font-size: 14px; font-family: inherit; resize: vertical;" placeholder="Tell us how we can help..."></textarea>
+      </div>
+      <button type="submit" style="background: linear-gradient(135deg, #8b5cf6, #14b8a6); border: none; border-radius: 8px; padding: 12px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;">
+       Send Message
+      </button>
+     </form>
+    </div>
+   </div>
+  </div>
+
+  <div class="modal-overlay" id="reportModal">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h2 class="modal-title">Report Content</h2><button class="modal-close" onclick="closeReportModal()">×</button>
+    </div>
+    <div class="modal-body">
+     <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">Please use this form to report inappropriate content, technical issues, or suspicious behavior. Your report is anonymous.</p>
+     <form id="reportForm" style="display: flex; flex-direction: column; gap: 16px;">
+      <div>
+       <label for="reportType" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary);">Report Type</label>
+       <select id="reportType" required style="width: 100%; background: var(--input-bg); border: 2px solid var(--input-border); border-radius: 8px; padding: 10px 14px; color: var(--text-primary); font-size: 14px; font-family: inherit; appearance: none; -webkit-appearance: none; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="white"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" fill-rule="evenodd"/></svg>'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 0.8rem 0.8rem;'>
+        <option value="" disabled selected>Select a category</option>
+        <option value="Inappropriate Content">Inappropriate Content (Hate Speech, Slurs, etc.)</option>
+        <option value="Spam/Flooding">Spam/Flooding</option>
+        <option value="Technical Issue">Technical Issue</option>
+        <option value="Other">Other</option>
+       </select>
+      </div>
+      <div>
+       <label for="reportEmail" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary);">Your Email (optional)</label>
+       <input type="email" id="reportEmail" style="width: 100%; background: var(--input-bg); border: 2px solid var(--input-border); border-radius: 8px; padding: 10px 14px; color: var(--text-primary); font-size: 14px; font-family: inherit;" placeholder="Enter your email for follow-up">
+      </div>
+      <div>
+       <label for="reportDescription" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary);">Description</label>
+       <textarea id="reportDescription" required rows="5" style="width: 100%; background: var(--input-bg); border: 2px solid var(--input-border); border-radius: 8px; padding: 10px 14px; color: var(--text-primary); font-size: 14px; font-family: inherit; resize: vertical;" placeholder="Please describe the issue in detail..."></textarea>
+      </div>
+      <button type="submit" style="background: linear-gradient(135deg, #8b5cf6, #14b8a6); border: none; border-radius: 8px; padding: 12px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;">
+       Submit Report
+      </button>
+     </form>
+    </div>
+   </div>
+  </div>
+
+  <div class="modal-overlay" id="logoutModal">
+   <div class="modal-content" style="max-width: 400px;">
+    <div class="modal-header">
+     <h2 class="modal-title">Log Out</h2><button class="modal-close" onclick="closeLogoutModal()">×</button>
+    </div>
+    <div class="modal-body">
+     <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 24px;">Are you sure you want to log out of AnonChat? You will need to log back in to chat.</p>
+     <div style="display: flex; justify-content: flex-end; gap: 12px;">
+      <button onclick="closeLogoutModal()" style="background: var(--bg-tertiary); border: none; border-radius: 8px; padding: 10px 20px; color: var(--text-primary); font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s;">
+       Cancel
+      </button>
+      <button onclick="logout()" style="background: #ef4444; border: none; border-radius: 8px; padding: 10px 20px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;">
+       Log Out
+      </button>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <div class="notification-container" id="notificationContainer"></div>
+
+  <script>
+        // Default Configuration (for Element SDK)
+        const defaultConfig = {
+            app_title: 'AnonChat',
+            welcome_message: 'Welcome! Start chatting anonymously below.',
+        };
+
+        // Global State
+        let isLoggedIn = false;
+        let currentUser = null; // Stores { email, nickname, hash }
+        let userAccounts = new Map(); // Stores { email: { password, nickname } }
+        let loginMode = 'login'; // 'login' or 'signup'
+        let allData = []; // Cache for all data items
+        let notifications = []; // Store active notifications
+        let lastScrollTop = 0;
+
+        // Helper: safe avatar color (handles missing email)
+        function getAvatarColor(email) {
+            if (!email) {
+                // Default gradient for unknown email/nickname
+                return `linear-gradient(135deg, #6b7280, var(--accent-teal))`;
+            }
+            let hash = 0;
+            for (let i = 0; i < email.length; i++) {
+                hash = email.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            let color = '#';
+            for (let i = 0; i < 3; i++) {
+                let value = (hash >> (i * 8)) & 0xFF;
+                color += ('00' + value.toString(16)).substr(-2);
+            }
+            // Ensure contrast by mixing with a bright color (using a gradient blend)
+            return `linear-gradient(135deg, ${color}, var(--accent-teal))`;
+        }
+
+        // Data SDK Integration: helpers to render HTML
+        function createReactionButtons(messageId, reactions) {
+            const reactionTypes = [
+                { type: 'like', emoji: '👍' },
+                { type: 'love', emoji: '❤️' },
+                { type: 'laugh', emoji: '😄' }
+            ];
+
+            return reactionTypes.map(({ type, emoji }) => {
+                const count = reactions[type] ? reactions[type].length : 0;
+                const isActive = isLoggedIn && currentUser && reactions[type] && reactions[type].includes(currentUser.email);
+                return `
+                    <button class="reaction-button ${isActive ? 'active' : ''}" data-reaction="${type}" onclick="toggleReaction('${messageId}', '${type}', '${emoji}')">
+                        ${emoji}
+                        <span class="reaction-count">${count}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function createCommentsHTML(comments) {
+            return comments.map(comment => {
+                const author = comment.authorNickname || 'Anonymous';
+                const initial = author.charAt(0).toUpperCase();
+                const timestamp = new Date(comment.timestamp);
+                const formattedTime = timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+                const isOwnComment = isLoggedIn && currentUser && comment.authorEmail === currentUser.email;
+
+                return `
+                    <div class="comment" id="comment-${comment.__backendId}" data-id="${comment.__backendId}">
+                        <div class="comment-header">
+                            <div class="comment-avatar" style="background: ${getAvatarColor(comment.authorEmail)};">
+                                ${initial}
+                            </div>
+                            <span class="comment-author">${author}</span>
+                            <span class="comment-time">${formattedTime}</span>
+                        </div>
+                        <p class="comment-text">${comment.commentText}</p>
+                        <div class="comment-menu">
+                            <button class="menu-button" onclick="toggleMessageMenu(event, '${comment.__backendId}')">
+                                &vellip;
+                            </button>
+                            <div class="dropdown-menu" id="message-menu-${comment.__backendId}">
+                                ${isOwnComment ? `<button class="dropdown-item danger" onclick="deleteMessage('${comment.__backendId}', false)">
+                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 6V20C19 21.1046 18.1046 22 17 22H7C5.89543 22 5 21.1046 5 20V6M8 6V4C8 2.89543 8.89543 2 10 2H14C15.1046 2 16 2.89543 16 4V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    Delete
+                                </button>` : ''}
+                                <button class="dropdown-item danger" onclick="showReportMessageModal('${comment.__backendId}')">
+                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.29 3.86L1.82 18C1.64537 18.3024 1.55296 18.6453 1.55199 18.9945C1.55101 19.3437 1.64151 19.6866 1.82 20C1.99849 20.3134 2.26127 20.5762 2.56365 20.7546C2.86603 20.9331 3.20892 21.0236 3.56 21H20.44C20.7911 21.0236 21.134 20.9331 21.4364 20.7546C21.7387 20.5762 22.0015 20.3134 22.18 20C22.3585 19.6866 22.449 19.3437 22.448 18.9945C22.447 18.6453 22.3546 18.3024 22.18 18L13.71 3.86C13.5354 3.55761 13.2925 3.30312 13.0031 3.12513C12.7138 2.94715 12.3871 2.85244 12.05 2.85C11.7129 2.85244 11.3862 2.94715 11.0969 3.12513C10.8075 3.30312 10.5646 3.55761 10.39 3.86V3.86Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    Report Comment
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function createMessageHTML(messageData) {
+            const author = messageData.authorNickname || 'Anonymous';
+            const initial = author.charAt(0).toUpperCase();
+            const timestamp = new Date(messageData.timestamp);
+            const formattedTime = timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const reactions = JSON.parse(messageData.reactions || '{}');
+            const comments = allData.filter(item => item.type === 'comment' && item.parentMessageId === messageData.__backendId);
+
+            const isOwnMessage = isLoggedIn && currentUser && messageData.authorEmail === currentUser.email;
+
+            const messageHTML = `
+                <div class="message" id="message-${messageData.__backendId}" data-id="${messageData.__backendId}" style="animation-delay: 0.1s;">
+                    <div class="message-avatar" style="background: ${getAvatarColor(messageData.authorEmail)};">
+                        ${initial}
+                    </div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-author">${author}</span>
+                            <span class="message-time">${formattedTime}</span>
+                            <div class="message-menu">
+                                <button class="menu-button" onclick="toggleMessageMenu(event, '${messageData.__backendId}')">
+                                    &vellip;
+                                </button>
+                                <div class="dropdown-menu" id="message-menu-${messageData.__backendId}">
+                                    ${isOwnMessage ? `<button class="dropdown-item danger" onclick="deleteMessage('${messageData.__backendId}', true)">
+                                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 6V20C19 21.1046 18.1046 22 17 22H7C5.89543 22 5 21.1046 5 20V6M8 6V4C8 2.89543 8.89543 2 10 2H14C15.1046 2 16 2.89543 16 4V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                        Delete
+                                    </button>` : ''}
+                                    <button class="dropdown-item danger" onclick="showReportMessageModal('${messageData.__backendId}')">
+                                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.29 3.86L1.82 18C1.64537 18.3024 1.55296 18.6453 1.55199 18.9945C1.55101 19.3437 1.64151 19.6866 1.82 20C1.99849 20.3134 2.26127 20.5762 2.56365 20.7546C2.86603 20.9331 3.20892 21.0236 3.56 21H20.44C20.7911 21.0236 21.134 20.9331 21.4364 20.7546C21.7387 20.5762 22.0015 20.3134 22.18 20C22.3585 19.6866 22.449 19.3437 22.448 18.9945C22.447 18.6453 22.3546 18.3024 22.18 18L13.71 3.86C13.5354 3.55761 13.2925 3.30312 13.0031 3.12513C12.7138 2.94715 12.3871 2.85244 12.05 2.85C11.7129 2.85244 11.3862 2.94715 11.0969 3.12513C10.8075 3.30312 10.5646 3.55761 10.39 3.86V3.86Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                        Report Message
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="message-text">${messageData.messageText}</p>
+                        <div class="message-interactions">
+                            <div class="reaction-group">
+                                ${createReactionButtons(messageData.__backendId, reactions)}
+                            </div>
+                            <button class="comment-button" onclick="toggleComments('${messageData.__backendId}')">
+                                <svg viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 15V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V5C3 3.89543 3.89543 3 5 3H12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 15L21 19L17 23V15Z" fill="currentColor"/><path d="M7 9H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 13H11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                Comments
+                                <span class="reaction-count" id="comment-count-${messageData.__backendId}">${comments.length}</span>
+                            </button>
+                        </div>
+                        <div class="comments-section" id="comments-${messageData.__backendId}">
+                            <div id="comments-list-${messageData.__backendId}">
+                                ${createCommentsHTML(comments)}
+                            </div>
+                            <div class="comment-input-container">
+                                <input type="text" id="comment-input-${messageData.__backendId}" class="comment-input" placeholder="Add a comment..." 
+                                       onkeypress="handleCommentKeypress(event, '${messageData.__backendId}')">
+                                <button class="comment-submit" onclick="addComment('${messageData.__backendId}')">Post</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return messageHTML;
+        }
+
+        // Toggle dropdowns (menu)
+        function toggleMessageMenu(event, id) {
+            const menu = document.getElementById(`message-menu-${id}`);
+            if (!menu) return;
+            if (menu.classList.contains('show')) {
+                menu.classList.remove('show');
+            } else {
+                // Close all other menus
+                document.querySelectorAll('.dropdown-menu.show').forEach(m => m.classList.remove('show'));
+                menu.classList.add('show');
+            }
+            event.stopPropagation();
+        }
+
+        document.addEventListener('click', (e) => {
+            // Close any open dropdowns when clicking outside
+            if (!e.target.closest('.message-menu') && !e.target.closest('.menu-button')) {
+                document.querySelectorAll('.dropdown-menu.show').forEach(m => m.classList.remove('show'));
+            }
+        });
+
+        // Main rendering function (called on data update)
+        function renderMessages() {
+            const messagesContainer = document.getElementById('messagesContainer');
+            if (!messagesContainer) return;
+
+            // Filter to only include top-level messages
+            const messages = allData.filter(item => item.type === 'message').sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+            let currentMessageIds = new Set();
+            messages.forEach(messageData => {
+                currentMessageIds.add(messageData.__backendId);
+                const existingElement = document.getElementById(`message-${messageData.__backendId}`);
+
+                if (existingElement) {
+                    // Update existing message (for reactions, comments, or nickname change)
+                    updateMessage(existingElement, messageData);
+                } else {
+                    // Create new message
+                    const newMessageHTML = createMessageHTML(messageData);
+                    messagesContainer.insertAdjacentHTML('beforeend', newMessageHTML);
+                    // Scroll to bottom only if user was near the bottom before update
+                    if (messagesContainer.scrollHeight - messagesContainer.clientHeight < messagesContainer.scrollTop + 100) {
+                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    }
+                    if (currentUser && messageData.authorEmail !== currentUser.email) {
+                        sendNotification(messageData.authorNickname || 'New Message', messageData.messageText);
+                    }
+                }
+            });
+
+            // Remove deleted messages
+            messagesContainer.querySelectorAll('.message').forEach(element => {
+                const id = element.dataset.id;
+                if (!currentMessageIds.has(id)) {
+                    // Apply fade-out animation before removal
+                    element.style.animation = 'messageSlideOut 0.4s forwards';
+                    setTimeout(() => element.remove(), 400);
+                }
+            });
+
+            // Re-render user info on all clients in case of a nickname change
+            if (currentUser) {
+                updateUserInfo(currentUser);
+            }
+        }
+
+        // Specific function to update an existing message element
+        function updateMessage(element, messageData) {
+            const reactions = JSON.parse(messageData.reactions || '{}');
+            const comments = allData.filter(item => item.type === 'comment' && item.parentMessageId === messageData.__backendId);
+
+            // Update avatar and nickname (in case of a nickname change)
+            const author = messageData.authorNickname || 'Anonymous';
+            const initial = author.charAt(0).toUpperCase();
+
+            const avatarElement = element.querySelector('.message-avatar');
+            const authorElement = element.querySelector('.message-author');
+            const textElement = element.querySelector('.message-text');
+
+            if (avatarElement) {
+                avatarElement.textContent = initial;
+                avatarElement.style.background = getAvatarColor(messageData.authorEmail);
+            }
+            if (authorElement) {
+                authorElement.textContent = author;
+            }
+            if (textElement) {
+                textElement.textContent = messageData.messageText;
+            }
+
+            // Update reaction buttons
+            const reactionGroup = element.querySelector('.reaction-group');
+            if (reactionGroup) {
+                reactionGroup.innerHTML = createReactionButtons(messageData.__backendId, reactions);
+            }
+
+            // Update comment count
+            const commentCount = element.querySelector(`#comment-count-${messageData.__backendId}`);
+            if (commentCount) {
+                commentCount.textContent = comments.length;
+            }
+
+            // Update comments list
+            const commentsList = element.querySelector(`#comments-list-${messageData.__backendId}`);
+            if (commentsList) {
+                commentsList.innerHTML = createCommentsHTML(comments);
+            }
+        }
+
+        // Toggle comments section
+        function toggleComments(messageId) {
+            const commentsSection = document.getElementById(`comments-${messageId}`);
+            if (!commentsSection) return;
+            const parent = commentsSection.parentElement;
+            const button = parent ? parent.querySelector('.comment-button') : null;
+
+            if (commentsSection.classList.contains('show')) {
+                commentsSection.classList.remove('show');
+                if (button) button.classList.remove('active');
+            } else {
+                commentsSection.classList.add('show');
+                if (button) button.classList.add('active');
+                // Focus on the input when expanded if exists
+                const input = document.getElementById(`comment-input-${messageId}`);
+                if (input) input.focus();
+            }
+        }
+
+        // Add a comment to a message
+        async function addComment(messageId) {
+            if (!isLoggedIn) {
+                showNotification('Please log in to comment');
+                return;
+            }
+
+            const commentsSection = document.getElementById(`comments-${messageId}`);
+            if (!commentsSection) return;
+            const input = commentsSection.querySelector('.comment-input');
+            if (!input) return;
+            const commentText = input.value.trim();
+
+            if (!commentText) return;
+
+            // AI Content Moderation Check for comments
+            const analysis = analyzeContent(commentText);
+            if (!analysis.isClean) {
+                // Show warning to user
+                showModerationWarning({ ...analysis, originalText: `Comment: ${commentText}` });
+                // Report to admin
+                await reportToAdmin(
+                    currentUser ? currentUser.email : 'anonymous',
+                    currentUser ? currentUser.nickname : 'Anonymous',
+                    commentText,
+                    analysis,
+                    'comment'
+                );
+
+                // Block severe violations
+                if (analysis.severity === 'severe') {
+                    showNotification('❌ Comment blocked due to severe policy violation');
+                    return;
+                }
+                // Allow moderate/low violations but warn user
+                showNotification('⚠️ Warning: Inappropriate content detected and reported');
+            }
+
+            const submitButton = commentsSection.querySelector('.comment-submit');
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<div class="loading-spinner"></div>';
+            }
+
+            const commentData = {
+                type: 'comment',
+                commentText: commentText,
+                messageText: '', // Empty for comments
+                parentMessageId: messageId,
+                authorNickname: currentUser.nickname,
+                authorEmail: currentUser.email,
+                timestamp: new Date().toISOString(),
+                reactions: JSON.stringify({})
+            };
+
+            const result = await (window.dataSdk && window.dataSdk.create ? window.dataSdk.create(commentData) : { isOk: false });
+
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Post';
+            }
+
+            if (result.isOk) {
+                input.value = '';
+            } else {
+                showNotification('❌ Failed to post comment');
+            }
+        }
+
+        // Handle Enter key in comment input
+        function handleCommentKeypress(event, messageId) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                addComment(messageId);
+            }
+        }
+
+        // Toggle reaction
+        async function toggleReaction(messageId, reactionType, emoji) {
+            if (!isLoggedIn) {
+                showNotification('Please log in to react');
+                return;
+            }
+
+            // Find the message (or comment) object
+            const item = allData.find(d => d.__backendId === messageId);
+            if (!item) return;
+
+            // Parse reactions
+            const reactions = JSON.parse(item.reactions || '{}');
+            const userEmail = currentUser.email;
+
+            // Initialize reaction array if it doesn't exist
+            if (!reactions[reactionType]) {
+                reactions[reactionType] = [];
+            }
+
+            const index = reactions[reactionType].indexOf(userEmail);
+
+            if (index > -1) {
+                // User has reacted, remove the reaction
+                reactions[reactionType].splice(index, 1);
+                showNotification(`Removed ${emoji} reaction`);
+            } else {
+                // User has not reacted, add the reaction
+                reactions[reactionType].push(userEmail);
+                showNotification(`Added ${emoji} reaction!`);
+
+                // Create a bubble animation
+                const element = document.getElementById(item.type === 'message' ? `message-${messageId}` : `comment-${messageId}`);
+                if (element) {
+                    const button = element.querySelector(`[data-reaction="${reactionType}"]`);
+                    if (button) {
+                        const bubble = document.createElement('div');
+                        bubble.className = 'reaction-bubble';
+                        bubble.textContent = emoji;
+                        // Position the bubble relative to the button
+                        const rect = button.getBoundingClientRect();
+                        const containerRect = element.getBoundingClientRect();
+                        bubble.style.top = `${rect.top - containerRect.top + rect.height / 2}px`;
+                        bubble.style.left = `${rect.left - containerRect.left + rect.width / 2}px`;
+
+                        element.appendChild(bubble);
+                        setTimeout(() => bubble.remove(), 800);
+                    }
+                }
+            }
+
+            // Create the updated data object
+            const updatedItem = {
+                ...item,
+                reactions: JSON.stringify(reactions)
+            };
+
+            // Update local cache early
+            const idx = allData.findIndex(d => d.__backendId === item.__backendId);
+            if (idx > -1) {
+                allData[idx] = updatedItem;
+            }
+
+            // Update the data store if SDK is available
+            if (window.dataSdk && window.dataSdk.update) {
+                await window.dataSdk.update(updatedItem);
+            } else {
+                // If no SDK, just re-render locally
+                renderMessages();
+            }
+        }
+
+        // Delete a message or comment
+        async function deleteMessage(id, isMessage) {
+            if (!isLoggedIn) {
+                showNotification('Please log in to delete content');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to delete this ${isMessage ? 'message' : 'comment'}? This action cannot be undone.`)) {
+                return;
+            }
+
+            const item = allData.find(d => d.__backendId === id);
+
+            if (!item || item.authorEmail !== currentUser.email) {
+                showNotification('❌ You can only delete your own content');
+                return;
+            }
+
+            // If it's a message, delete all its associated comments first
+            if (isMessage) {
+                const commentsToDelete = allData.filter(d => d.type === 'comment' && d.parentMessageId === id);
+                if (window.dataSdk && window.dataSdk.delete) {
+                    const deleteCommentPromises = commentsToDelete.map(c => window.dataSdk.delete(c));
+                    await Promise.all(deleteCommentPromises);
+                } else {
+                    // Local deletion for demo
+                    allData = allData.filter(d => !(d.type === 'comment' && d.parentMessageId === id));
+                }
+            }
+
+            // Delete the main item
+            let result = { isOk: false };
+            if (window.dataSdk && window.dataSdk.delete) {
+                result = await window.dataSdk.delete(item);
+            } else {
+                // Local delete for demo:
+                allData = allData.filter(d => d.__backendId !== id);
+                result.isOk = true;
+            }
+
+            if (result.isOk) {
+                showNotification(`✓ ${isMessage ? 'Message' : 'Comment'} deleted successfully`);
+                renderMessages();
+            } else {
+                showNotification(`❌ Failed to delete ${isMessage ? 'message' : 'comment'}`);
+            }
+        }
+
+        // Login screen toggle
+        function toggleLoginMode() {
+            loginMode = loginMode === 'login' ? 'signup' : 'login';
+            const isSignup = loginMode === 'signup';
+            const loginSubmitTextEl = document.getElementById('loginSubmitText');
+            const loginToggleTextEl = document.getElementById('loginToggleText');
+            const loginToggleButtonEl = document.getElementById('loginToggleButton');
+            const loginNicknameFieldEl = document.getElementById('loginNicknameField');
+
+            if (loginSubmitTextEl) loginSubmitTextEl.textContent = isSignup ? 'Sign Up' : 'Log In';
+            if (loginToggleTextEl) loginToggleTextEl.textContent = isSignup ? 'Already have an account?' : "Don't have an account?";
+            if (loginToggleButtonEl) loginToggleButtonEl.textContent = isSignup ? 'Log In' : 'Sign Up';
+            if (loginNicknameFieldEl) loginNicknameFieldEl.style.display = isSignup ? 'block' : 'none';
+        }
+
+        // Toggle sidebar on mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (!sidebar || !overlay) return;
+            if (sidebar.classList.contains('show')) {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            } else {
+                sidebar.classList.add('show');
+                overlay.classList.add('show');
+            }
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar) sidebar.classList.remove('show');
+            if (overlay) overlay.classList.remove('show');
+        }
+
+        // The Data SDK handler - accepts either an array or an object with .result
+        const dataHandler = {
+            onDataChanged(payload) {
+                if (!payload) return;
+                if (Array.isArray(payload)) {
+                    allData = payload;
+                } else if (Array.isArray(payload.result)) {
+                    allData = payload.result;
+                } else {
+                    // fallback: try to find array in payload
+                    allData = payload || [];
+                }
+                renderMessages();
+            }
+        };
+
+        async function initDataSDK() {
+            if (window.dataSdk) {
+                try {
+                    const data = await window.dataSdk.get();
+                    // support both shapes
+                    allData = Array.isArray(data) ? data : (data && Array.isArray(data.result) ? data.result : []);
+                    renderMessages();
+
+                    // Register change listener: try both patterns
+                    if (window.dataSdk.onChange) {
+                        // some SDKs expect a callback function
+                        if (typeof window.dataSdk.onChange === 'function') {
+                            window.dataSdk.onChange((d) => dataHandler.onDataChanged(d));
+                        } else if (typeof window.dataSdk.onChange === 'object' && window.dataSdk.onChange.add) {
+                            // hypothetical alternative API
+                            window.dataSdk.onChange.add(dataHandler.onDataChanged);
+                        }
+                    }
+                } catch (error) {
+                    console.error("Error initializing Data SDK:", error);
+                    showNotification('❌ Failed to load chat data');
+                }
+            } else {
+                console.warn("Data SDK not found.");
+            }
+        }
+
+        // Authentication and User State Management
+        function updateAuthState(user) {
+            if (user) {
+                isLoggedIn = true;
+                currentUser = user;
+                const loginScreen = document.getElementById('loginScreen');
+                const appContainer = document.getElementById('appContainer');
+                if (loginScreen) loginScreen.style.display = 'none';
+                if (appContainer) appContainer.style.display = 'flex';
+                updateUserInfo(user);
+                showNotification(`Welcome, ${user.nickname}!`);
+            } else {
+                isLoggedIn = false;
+                currentUser = null;
+                // Keep the app container hidden initially until login
+            }
+        }
+
+        function updateUserInfo(user) {
+            if (user) {
+                const userNameEl = document.getElementById('userName');
+                const userAvatarEl = document.getElementById('userAvatar');
+                const inputAvatarEl = document.getElementById('inputAvatar');
+                if (userNameEl) userNameEl.textContent = user.nickname;
+                if (userAvatarEl) userAvatarEl.textContent = user.nickname.charAt(0).toUpperCase();
+                if (inputAvatarEl) inputAvatarEl.textContent = user.nickname.charAt(0).toUpperCase();
+            }
+        }
+
+        // Safe event listener setup (elements exist because script is at end of body)
+        const loginToggleBtn = document.getElementById('loginToggleButton');
+        if (loginToggleBtn) loginToggleBtn.addEventListener('click', toggleLoginMode);
+
+        const loginFormEl = document.getElementById('loginForm');
+        if (loginFormEl) {
+            loginFormEl.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = (document.getElementById('loginEmail') || {}).value ? document.getElementById('loginEmail').value.trim() : '';
+                const password = (document.getElementById('loginPassword') || {}).value || '';
+                const nicknameInput = document.getElementById('loginNickname');
+                const nickname = nicknameInput ? nicknameInput.value.trim() : '';
+
+                if (loginMode === 'signup') {
+                    if (userAccounts.has(email)) {
+                        showNotification('❌ Email already registered. Please log in.');
+                        return;
+                    }
+                    if (!nickname) {
+                        showNotification('❌ Please enter a nickname for sign up.');
+                        return;
+                    }
+
+                    // AI Moderation Check for nickname on signup
+                    const nicknameAnalysis = analyzeContent(nickname);
+                    if (!nicknameAnalysis.isClean) {
+                        // Show warning to user
+                        showModerationWarning({ ...nicknameAnalysis, originalText: `Nickname: ${nickname}` });
+                        showNotification('❌ Nickname contains inappropriate content. Please choose a different nickname.');
+                        return;
+                    }
+
+                    // Simple client-side storage for demo purposes
+                    userAccounts.set(email, { password, nickname });
+                    updateAuthState({ email, nickname, hash: Math.random().toString(36).substring(2, 8) });
+
+                } else { // Login mode
+                    const account = userAccounts.get(email);
+                    if (account && account.password === password) {
+                        updateAuthState({ email, nickname: account.nickname, hash: account.hash || Math.random().toString(36).substring(2, 8) });
+                    } else {
+                        showNotification('❌ Invalid email or password');
+                    }
+                }
+            });
+        }
+
+        // Message sending
+        const sendButtonEl = document.getElementById('sendButton');
+        if (sendButtonEl) {
+            sendButtonEl.addEventListener('click', async () => {
+                if (!isLoggedIn) {
+                    showNotification('Please log in to send messages');
+                    return;
+                }
+
+                const messageInput = document.getElementById('messageInput');
+                const messageText = messageInput ? messageInput.value.trim() : '';
+
+                if (!messageText) return;
+
+                // AI Content Moderation Check
+                const analysis = analyzeContent(messageText);
+                const sendWarning = document.getElementById('sendWarning');
+
+                if (!analysis.isClean) {
+                    // Show warning to user
+                    showModerationWarning({ ...analysis, originalText: `Message: ${messageText}` });
+                    // Report to admin
+                    await reportToAdmin(
+                        currentUser.email,
+                        currentUser.nickname,
+                        messageText,
+                        analysis,
+                        'message'
+                    );
+
+                    // Block severe violations
+                    if (analysis.severity === 'severe') {
+                        if (sendWarning) {
+                            sendWarning.textContent = '❌ Message blocked due to severe policy violation.';
+                            sendWarning.style.display = 'block';
+                        }
+                        return;
+                    }
+                    // Allow moderate/low violations but warn user
+                    showNotification('⚠️ Warning: Inappropriate content detected and reported');
+                    if (sendWarning) sendWarning.style.display = 'none';
+                } else {
+                    if (sendWarning) sendWarning.style.display = 'none';
+                }
+
+                const sendButton = document.getElementById('sendButton');
+                if (sendButton) {
+                    sendButton.disabled = true;
+                    sendButton.innerHTML = '<div class="loading-spinner"></div>';
+                }
+
+                const messageData = {
+                    type: 'message',
+                    messageText: messageText,
+                    commentText: '', // Empty for messages
+                    parentMessageId: '', // Empty for messages
+                    authorNickname: currentUser.nickname,
+                    authorEmail: currentUser.email,
+                    timestamp: new Date().toISOString(),
+                    reactions: JSON.stringify({})
+                };
+
+                const result = window.dataSdk && window.dataSdk.create ? await window.dataSdk.create(messageData) : { isOk: false };
+
+                if (sendButton) {
+                    sendButton.disabled = false;
+                    sendButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Send</span>';
+                }
+
+                if (result.isOk) {
+                    if (messageInput) {
+                        messageInput.value = '';
+                        messageInput.style.height = 'auto'; // Reset
+                    }
+                    // Reset character counter
+                    const charCounterEl = document.getElementById('charCounter');
+                    if (charCounterEl) {
+                        charCounterEl.textContent = '0/500';
+                        charCounterEl.style.color = 'var(--text-tertiary)';
+                    }
+                } else {
+                    showNotification('❌ Failed to send message');
+                }
+            });
+        }
+
+        // Auto-resize textarea and update character counter
+        const messageInput = document.getElementById('messageInput');
+        if (messageInput) {
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+
+                // Update character counter
+                const charCount = this.value.length;
+                const charCounter = document.getElementById('charCounter');
+                if (charCounter) charCounter.textContent = `${charCount}/500`;
+
+                // Change color when approaching limit
+                if (charCount > 450) {
+                    charCounter.style.color = '#ef4444';
+                } else if (charCount > 400) {
+                    charCounter.style.color = '#f59e0b';
+                } else {
+                    charCounter.style.color = 'var(--text-tertiary)';
+                }
+            });
+
+            // Allow Enter to send message (Shift+Enter for new line)
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    const btn = document.getElementById('sendButton');
+                    if (btn) btn.click();
+                }
+            });
+        }
+
+        // Logout functions
+        function showLogoutModal() {
+            if (isLoggedIn) {
+                const modal = document.getElementById('logoutModal');
+                if (modal) modal.classList.add('show');
+            } else {
+                showNotification('You are already logged out');
+            }
+        }
+
+        function closeLogoutModal() {
+            const modal = document.getElementById('logoutModal');
+            if (modal) modal.classList.remove('show');
+        }
+
+        function logout() {
+            // For demo, just reset the state
+            updateAuthState(null);
+            const loginScreen = document.getElementById('loginScreen');
+            const appContainer = document.getElementById('appContainer');
+            if (loginScreen) loginScreen.style.display = 'flex';
+            if (appContainer) appContainer.style.display = 'none';
+            const authBtn = document.getElementById('authButtonText');
+            if (authBtn) authBtn.textContent = 'Log In';
+            const userNameEl = document.getElementById('userName');
+            if (userNameEl) userNameEl.textContent = 'Anonymous User';
+            const userAvatarEl = document.getElementById('userAvatar');
+            if (userAvatarEl) userAvatarEl.textContent = 'A';
+            showNotification('Logged out successfully');
+        }
+
+        // Nickname modal show/close
+        function showNicknameModal() {
+            if (!isLoggedIn) {
+                showNotification('Please log in to change your nickname');
+                return;
+            }
+            const modal = document.getElementById('nicknameModal');
+            if (!modal) return;
+            modal.classList.add('show');
+            const newNickEl = document.getElementById('newNickname');
+            if (newNickEl && currentUser) newNickEl.value = currentUser.nickname;
+        }
+
+        function closeNicknameModal() {
+            const modal = document.getElementById('nicknameModal');
+            if (modal) modal.classList.remove('show');
+        }
+
+        // AI Content Moderation System
+        /* NOTE TO DEVELOPER: This list is currently client-side for demonstration purposes.
+           For production and true security, this logic should be moved to a secure, server-side system. */
+        const inappropriateWords = [
+            // Profanity
+            'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'damn', 'crap', 'piss',
+            // Slurs and hate speech
+            'nigger', 'nigga', 'faggot', 'retard', 'retarded', 'tranny',
+            // Sexual content
+            'porn', 'sex', 'nude', 'naked', 'dick', 'cock', 'pussy', 'boobs', 'tits',
+            // Violence and threats
+            'kill', 'murder', 'rape', 'die', 'death', 'suicide', 'bomb', 'terrorist',
+            // Harassment
+            'ugly', 'stupid', 'idiot', 'loser', 'hate', 'kys', 'stfu'
+        ];
+        const severeWords = [
+            'nigger', 'faggot', 'kill', 'murder', 'rape', 'kys', 'suicide', 'bomb', 'terrorist'
+        ];
+
+        function analyzeContent(text) {
+            if (!text) return { isClean: true, flaggedWords: [], severity: 'none' };
+            const lowerText = text.toLowerCase();
+            let flaggedWords = [];
+            let severity = 'none';
+
+            // Check for inappropriate words
+            inappropriateWords.forEach(badWord => {
+                if (lowerText.includes(badWord)) {
+                    flaggedWords.push(badWord);
+
+                    // Check if it's a severe violation
+                    if (severeWords.includes(badWord)) {
+                        severity = 'severe';
+                    } else if (severity !== 'severe') {
+                        severity = 'moderate';
+                    }
+                }
+            });
+
+            return {
+                isClean: flaggedWords.length === 0,
+                flaggedWords: flaggedWords,
+                severity: severity
+            };
+        }
+
+        const adminEmail = 'support@anonchat.com'; // Fixed Admin Email
+
+        // Report to Admin function (sends a mailto link)
+        async function reportToAdmin(userEmail, userNickname, reportedContent, analysis, contentType) {
+            const subject = `[${analysis.severity.toUpperCase()} VIOLATION] Report from AnonChat`;
+            const body = `
+Content Type: ${contentType}
+Reported by: ${userNickname} (${userEmail})
+Severity: ${analysis.severity}
+Flagged Words: ${analysis.flaggedWords.join(', ')}
+
+--- Reported Content ---
+${reportedContent}
+------------------------
+Please review this content as it violates the community guidelines.
+`;
+
+            const mailtoLink = `mailto:${adminEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            // Use a hidden iframe to try and trigger the mailto link without navigating away
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = mailtoLink;
+            document.body.appendChild(iframe);
+            setTimeout(() => iframe.remove(), 1000);
+        }
+
+        function showModerationWarning(analysis) {
+            const warningDiv = document.createElement('div');
+            warningDiv.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: var(--bg-secondary);
+                border: 2px solid #ef4444;
+                border-radius: 12px;
+                padding: 24px;
+                max-width: 500px;
+                width: 90%;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+                z-index: 10001;
+                color: var(--text-primary);
+            `;
+
+            const severityColor = analysis.severity === 'severe' ? '#ef4444' : analysis.severity === 'moderate' ? '#f59e0b' : '#fbbf24';
+
+            warningDiv.innerHTML = `
+                <div style="text-align: center; margin-bottom: 16px;">
+                    <div style="font-size: 48px; margin-bottom: 8px;">⚠️</div>
+                    <h3 style="font-size: 20px; font-weight: 700; color: ${severityColor}; margin-bottom: 8px;"> Content Violation Detected </h3>
+                    <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.5;">
+                        Our AI moderation system has detected inappropriate content in your message.
+                    </p>
+                </div>
+                <div style="background: var(--bg-tertiary); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
+                        <strong style="color: var(--text-primary);">Detected Issues:</strong>
+                    </p>
+                    <p style="font-size: 14px; font-weight: 600; color: ${severityColor};">
+                        ${analysis.flaggedWords.map(word => `#${word}`).join(' ')}
+                    </p>
+                </div>
+                <p style="font-size: 12px; color: var(--text-tertiary); text-align: center;">
+                    Please modify your message/nickname to continue. Repeated severe violations may result in a ban.
+                </p>
+                <div style="text-align: center; margin-top: 24px;">
+                    <button id="closeWarning" style="background: linear-gradient(135deg, #8b5cf6, #14b8a6); border: none; border-radius: 8px; padding: 10px 20px; color: white; font-size: 14px; font-weight: 600; cursor: pointer;">
+                        OK, I Understand
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(warningDiv);
+
+            document.getElementById('closeWarning').addEventListener('click', () => {
+                warningDiv.remove();
+            });
+        }
+
+        // Nickname change form submission
+        const changeNicknameForm = document.getElementById('changeNicknameForm');
+        if (changeNicknameForm) {
+            changeNicknameForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const newNicknameEl = document.getElementById('newNickname');
+                if (!newNicknameEl) return;
+                const newNickname = newNicknameEl.value.trim();
+                if (!newNickname) return;
+
+                // AI Moderation Check for nickname change
+                const nicknameAnalysis = analyzeContent(newNickname);
+                if (!nicknameAnalysis.isClean) {
+                    // Show warning to user
+                    showModerationWarning({ ...nicknameAnalysis, originalText: `Nickname: ${newNickname}` });
+                    // Report to admin
+                    await reportToAdmin(
+                        currentUser ? currentUser.email : 'anonymous',
+                        currentUser ? currentUser.nickname : 'Anonymous',
+                        `User attempted to change nickname to inappropriate name: "${newNickname}"`,
+                        nicknameAnalysis,
+                        'nickname_change'
+                    );
+                    // Block inappropriate nicknames
+                    showNotification('❌ Nickname contains inappropriate content. Please choose a different nickname.');
+                    return;
+                }
+
+                // Update nickname in current user and save to account
+                if (!currentUser) {
+                    showNotification('❌ No user logged in.');
+                    return;
+                }
+
+                const oldNickname = currentUser.nickname;
+                currentUser.nickname = newNickname;
+                if (userAccounts.has(currentUser.email)) {
+                    userAccounts.get(currentUser.email).nickname = newNickname;
+                }
+
+                // --- START FIX: Update all existing messages and comments in the feed with the new nickname ---
+                const userEmail = currentUser.email;
+
+                // 1. Identify all messages and comments authored by the current user
+                // We use allData (which includes both messages and comments)
+                const itemsToUpdate = allData.filter(item => item.authorEmail === userEmail);
+
+                // 2. Update local cache immediately so render uses new nickname
+                itemsToUpdate.forEach(item => {
+                    item.authorNickname = newNickname;
+                });
+
+                // 3. Update DOM immediately for a responsive UI (without waiting for backend)
+                itemsToUpdate.forEach(item => {
+                    const elemId = item.type === 'message' ? `message-${item.__backendId}` : `comment-${item.__backendId}`;
+                    const el = document.getElementById(elemId);
+                    if (el) {
+                        const authorEl = el.querySelector('.message-author, .comment-author');
+                        const avatarEl = el.querySelector('.message-avatar, .comment-avatar');
+                        if (authorEl) authorEl.textContent = newNickname;
+                        if (avatarEl) {
+                            avatarEl.textContent = newNickname.charAt(0).toUpperCase();
+                            avatarEl.style.background = getAvatarColor(item.authorEmail);
+                        }
+                    }
+                });
+
+                // 4. Persist changes to backend (if SDK available)
+                if (window.dataSdk && window.dataSdk.update) {
+                    const updatePromises = itemsToUpdate.map(item => {
+                        const updatedItem = { ...item, authorNickname: newNickname };
+                        return window.dataSdk.update(updatedItem).catch(err => {
+                            console.error('Failed to update item:', item.__backendId, err);
+                            return null;
+                        });
+                    });
+                    await Promise.all(updatePromises);
+                }
+
+                // --- END FIX ---
+
+                // Update UI in the sidebar immediately
+                const userNameEl = document.getElementById('userName');
+                const userAvatarEl = document.getElementById('userAvatar');
+                if (userNameEl) userNameEl.textContent = newNickname;
+                if (userAvatarEl) userAvatarEl.textContent = newNickname.charAt(0).toUpperCase();
+
+                closeNicknameModal();
+                showNotification('✓ Nickname saved to your account!');
+            });
+        }
+
+        // Help modal functions
+        function showHelpModal() {
+            const modal = document.getElementById('helpModal');
+            if (modal) modal.classList.add('show');
+        }
+
+        function closeHelpModal() {
+            const modal = document.getElementById('helpModal');
+            if (modal) modal.classList.remove('show');
+        }
+
+        // Contact modal functions
+        function showContactModal() {
+            const modal = document.getElementById('contactModal');
+            if (!modal) return;
+            modal.classList.add('show');
+            // Pre-fill email if user is logged in
+            if (isLoggedIn && currentUser) {
+                const contactEmail = document.getElementById('contactEmail');
+                const contactName = document.getElementById('contactName');
+                if (contactEmail) contactEmail.value = currentUser.email;
+                if (contactName) contactName.value = currentUser.nickname;
+            }
+        }
+
+        function closeContactModal() {
+            const modal = document.getElementById('contactModal');
+            if (modal) modal.classList.remove('show');
+        }
+
+        // Report modal functions
+        function showReportModal() {
+            const modal = document.getElementById('reportModal');
+            if (!modal) return;
+            modal.classList.add('show');
+            // Pre-fill email if user is logged in
+            if (isLoggedIn && currentUser) {
+                const reportEmail = document.getElementById('reportEmail');
+                if (reportEmail) reportEmail.value = currentUser.email;
+            }
+        }
+
+        function closeReportModal() {
+            const modal = document.getElementById('reportModal');
+            if (modal) modal.classList.remove('show');
+        }
+
+        // Show report modal for a specific message/comment (prefill description)
+        function showReportMessageModal(itemId) {
+            const modal = document.getElementById('reportModal');
+            if (!modal) return;
+            const item = allData.find(d => d.__backendId === itemId);
+            const descEl = document.getElementById('reportDescription');
+            const reportEmailEl = document.getElementById('reportEmail');
+
+            let snippet = '';
+            if (item) {
+                snippet = item.type === 'message' ? item.messageText : item.commentText;
+            }
+
+            if (descEl) descEl.value = `Reporting ${item ? item.type : 'item'} (ID: ${itemId})\n\n"${snippet}"\n\nPlease review this content.`;
+            if (reportEmailEl && isLoggedIn && currentUser) reportEmailEl.value = currentUser.email;
+
+            modal.classList.add('show');
+        }
+
+        // Contact form submission
+        const contactFormEl = document.getElementById('contactForm');
+        if (contactFormEl) {
+            contactFormEl.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = (document.getElementById('contactName') || {}).value || '';
+                const email = (document.getElementById('contactEmail') || {}).value || '';
+                const message = (document.getElementById('contactMessage') || {}).value || '';
+
+                // Trigger the mailto link (for demo purposes)
+                const subject = `Contact from AnonChat User (${name})`;
+                const body = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+                const mailtoLink = `mailto:${adminEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+                const iframe = document.createElement('iframe');
+                iframe.style.display = 'none';
+                iframe.src = mailtoLink;
+                document.body.appendChild(iframe);
+
+                showNotification('✓ Message sent! We will be in touch shortly.');
+                closeContactModal();
+
+                // Clean up the iframe
+                setTimeout(() => iframe.remove(), 1000);
+            });
+        }
+
+        // Report form submission
+        const reportFormEl = document.getElementById('reportForm');
+        if (reportFormEl) {
+            reportFormEl.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const reportType = (document.getElementById('reportType') || {}).value || 'Other';
+                const reportEmail = (document.getElementById('reportEmail') || {}).value || '';
+                const reportDescription = (document.getElementById('reportDescription') || {}).value || '';
+
+                // Trigger the mailto link (for demo purposes)
+                const subject = `[USER REPORT] ${reportType} - AnonChat`;
+                const body = `Report Type: ${reportType}\nReporter Email: ${reportEmail || 'Anonymous'}\n\nDetails:\n${reportDescription}`;
+                const mailtoLink = `mailto:${adminEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+                const iframe = document.createElement('iframe');
+                iframe.style.display = 'none';
+                iframe.src = mailtoLink;
+                document.body.appendChild(iframe);
+
+                showNotification('✓ Report submitted. Thank you for keeping our community safe!');
+                closeReportModal();
+
+                // Clean up the iframe
+                setTimeout(() => iframe.remove(), 1000);
+            });
+        }
+
+        // Global Modal Closing
+        const nicknameModalEl = document.getElementById('nicknameModal');
+        if (nicknameModalEl) nicknameModalEl.addEventListener('click', (e) => { if (e.target.id === 'nicknameModal') closeNicknameModal(); });
+        const helpModalEl = document.getElementById('helpModal');
+        if (helpModalEl) helpModalEl.addEventListener('click', (e) => { if (e.target.id === 'helpModal') closeHelpModal(); });
+        const contactModalEl = document.getElementById('contactModal');
+        if (contactModalEl) contactModalEl.addEventListener('click', (e) => { if (e.target.id === 'contactModal') closeContactModal(); });
+        const reportModalEl = document.getElementById('reportModal');
+        if (reportModalEl) reportModalEl.addEventListener('click', (e) => { if (e.target.id === 'reportModal') closeReportModal(); });
+        const logoutModalEl = document.getElementById('logoutModal');
+        if (logoutModalEl) logoutModalEl.addEventListener('click', (e) => { if (e.target.id === 'logoutModal') closeLogoutModal(); });
+
+        // Element SDK integration
+        async function onConfigChange(config) {
+            const appTitle = config.app_title || defaultConfig.app_title;
+            const welcomeMessage = config.welcome_message || defaultConfig.welcome_message;
+
+            const appTitle1 = document.getElementById('appTitle1');
+            const appTitle2 = document.getElementById('appTitle2');
+            const channelNameEl = document.getElementById('channelName');
+
+            if (appTitle1) appTitle1.textContent = appTitle.substring(0, 4);
+            if (appTitle2) appTitle2.textContent = appTitle.substring(4);
+            if (channelNameEl) channelNameEl.textContent = appTitle;
+        }
+
+        if (window.elementSdk && window.elementSdk.init) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities: (config) => ({
+                    recolorables: [],
+                    borderables: [],
+                    fontEditable: undefined
+                })
+            });
+        }
+
+        // Notification functions
+        function showNotification(message) {
+            const container = document.getElementById('notificationContainer');
+            if (!container) return;
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+
+            container.appendChild(notification);
+            notifications.push(notification);
+
+            // Remove after 5 seconds
+            setTimeout(() => {
+                notification.remove();
+                notifications = notifications.filter(n => n !== notification);
+            }, 5000);
+        }
+
+        function sendNotification(title, body) {
+            if (Notification.permission === 'granted') {
+                new Notification(title, {
+                    body: body,
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%238b5cf6"><path d="M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3Z"/><path d="M12 17V17.01M12 13V7"/></svg>'
+                });
+            }
+        }
+
+        function checkNotificationPermission() {
+            if (!('Notification' in window)) {
+                return;
+            }
+            const button = document.getElementById('notificationButton');
+            if (!button) return;
+            if (Notification.permission === 'granted') {
+                updateNotificationButton(true);
+            } else if (Notification.permission === 'denied') {
+                updateNotificationButton(false);
+            }
+        }
+
+        function updateNotificationButton(isGranted) {
+            const button = document.getElementById('notificationButton');
+            if (!button) return;
+            if (isGranted) {
+                button.classList.add('active');
+                button.title = 'Notifications Enabled';
+            } else {
+                button.classList.remove('active');
+                button.title = 'Get notified of new messages';
+            }
+        }
+
+        async function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showNotification('❌ Your browser does not support notifications');
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                showNotification('✓ Notifications are already enabled');
+                sendTestNotification();
+                return;
+            }
+
+            if (Notification.permission === 'denied') {
+                showNotification('❌ Notifications are blocked. Please enable them in your browser settings.');
+                return;
+            }
+
+            try {
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    showNotification('✓ Notifications enabled successfully!');
+                    sendTestNotification();
+                    updateNotificationButton(true);
+                } else {
+                    showNotification('❌ Notification permission denied');
+                }
+            } catch (error) {
+                showNotification('❌ Error requesting notification permission');
+            }
+        }
+
+        function sendTestNotification() {
+            if (Notification.permission === 'granted') {
+                new Notification('AnonChat', {
+                    body: 'You will now receive notifications for new messages!',
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%238b5cf6"><path d="M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3Z"/><path d="M12 17V17.01M12 13V7"/></svg>'
+                });
+            }
+        }
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            const isDarkMode = document.body.classList.toggle('light-mode');
+            localStorage.setItem('theme', isDarkMode ? 'light' : 'dark');
+            updateThemeIcon(isDarkMode);
+        }
+
+        function loadTheme() {
+            if (localStorage.getItem('theme') === 'light') {
+                document.body.classList.add('light-mode');
+                updateThemeIcon(true);
+            } else {
+                updateThemeIcon(false);
+            }
+        }
+
+        function updateThemeIcon(isLightMode) {
+            const themeIcon = document.getElementById('themeIcon');
+            const sidebarThemeButton = document.getElementById('themeToggleButton');
+            if (!themeIcon || !sidebarThemeButton) return;
+
+            if (isLightMode) {
+                const moonIcon = '<svg viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                themeIcon.innerHTML = moonIcon;
+                const navIcon = sidebarThemeButton.querySelector('.nav-icon');
+                if (navIcon) navIcon.innerHTML = moonIcon;
+                const navText = sidebarThemeButton.querySelector('.nav-text');
+                if (navText) navText.textContent = 'Light Mode';
+            } else {
+                const sunIcon = '<svg viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                themeIcon.innerHTML = sunIcon;
+                const navIcon = sidebarThemeButton.querySelector('.nav-icon');
+                if (navIcon) navIcon.innerHTML = sunIcon;
+                const navText = sidebarThemeButton.querySelector('.nav-text');
+                if (navText) navText.textContent = 'Dark Mode';
+            }
+        }
+
+        // Chat Header Scroll Effect
+        const messagesContainerEl = document.getElementById('messagesContainer');
+        const chatHeader = document.getElementById('chatHeader');
+
+        if (messagesContainerEl && chatHeader) {
+            messagesContainerEl.addEventListener('scroll', () => {
+                const scrollTop = messagesContainerEl.scrollTop;
+
+                if (scrollTop > lastScrollTop && scrollTop > 100) {
+                    // Scrolling down
+                    chatHeader.classList.add('scrolled');
+                } else {
+                    // Scrolling up
+                    chatHeader.classList.remove('scrolled');
+                }
+
+                lastScrollTop = scrollTop;
+            });
+        }
+
+        // Initialize on page load
+        loadTheme();
+        checkNotificationPermission();
+        initDataSDK();
+  </script>
+ </body>
+</html>
